@@ -48,6 +48,44 @@ namespace aDealerEDVMS.Repository.ToanHH
             return items ?? new List<DealersHht>();
         }
 
+        public async Task<(List<DealersHht> Items, int TotalCount)> SearchWithPaginationAsync(
+            string dealerName,
+            string address,
+            bool? isActive,
+            int pageNumber,
+            int pageSize)
+        {
+            var query = _context.DealersHhts.AsQueryable();
+
+            // Apply filters
+            if (!string.IsNullOrEmpty(dealerName))
+            {
+                query = query.Where(d => d.DealerName.Contains(dealerName));
+            }
+
+            if (!string.IsNullOrEmpty(address))
+            {
+                query = query.Where(d => d.Address.Contains(address));
+            }
+
+            if (isActive.HasValue)
+            {
+                query = query.Where(d => d.IsActive == isActive.Value);
+            }
+
+            // Get total count
+            var totalCount = await query.CountAsync();
+
+            // Apply pagination
+            var items = await query
+                .OrderBy(d => d.DealerId)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items ?? new List<DealersHht>(), totalCount);
+        }
+
         public async Task<int> CreateAsync(DealersHht dealer)
         {
             // ❌ KHÔNG làm: dealer.DealerId = 1;

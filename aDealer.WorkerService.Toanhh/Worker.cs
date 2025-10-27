@@ -23,7 +23,7 @@ namespace aDealer.WorkerService.Toanhh
                 //{
                 //    _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
                 //}
-                this.WriteLogFile();
+                await this.WriteLogFile();
                 await Task.Delay(1000, stoppingToken);
             }
         }
@@ -32,15 +32,15 @@ namespace aDealer.WorkerService.Toanhh
             try
             {
                 var items = await _serviceProviders.DealersHhtService.GetAllAsync();
-                var content = System.Text.Json.JsonSerializer.Serialize(items);
                 var opt = new JsonSerializerOptions() { ReferenceHandler = ReferenceHandler.IgnoreCycles, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
+                var content = System.Text.Json.JsonSerializer.Serialize(items, opt);
                 var logFilePath = @"D:\WorkSpace\Ki7\PRN222\FA25_PRN222_SE1834_ASM3_ToanHHQE180078\datalog.txt";
                 using(var file = File.Open(logFilePath, FileMode.Append, FileAccess.Write))
                 {
                     using (var writer = new StreamWriter(file))
                     {
-                        writer.WriteLineAsync(DateTimeOffset.Now.ToString() + ": " + content);
-                        writer.FlushAsync();
+                        await writer.WriteLineAsync(DateTimeOffset.Now.ToString() + ": " + content);
+                        await writer.FlushAsync();
                     }
                 }
             }
